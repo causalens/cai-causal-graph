@@ -606,6 +606,38 @@ class TestIdentifyMediators(unittest.TestCase):
         mediators = identify_mediators(cg, source='y', destination='x')
         self.assertEqual(len(mediators), 0)
 
+    def test_multichar_node_names(self):
+        # multi-character source/destination names should not be returned as mediators
+        cg = CausalGraph()
+        cg.add_edge('treatment', 'mediator')
+        cg.add_edge('mediator', 'outcome')
+
+        mediators = identify_mediators(cg, source='treatment', destination='outcome')
+        self.assertEqual(len(mediators), 1)
+        self.assertSetEqual(set(mediators), {'mediator'})
+
+        # single-character mediator that appears as a character in source/destination names
+        cg_char = CausalGraph()
+        cg_char.add_edge('treatment', 'm')
+        cg_char.add_edge('m', 'outcome')
+
+        mediators = identify_mediators(cg_char, source='treatment', destination='outcome')
+        self.assertEqual(len(mediators), 1)
+        self.assertSetEqual(set(mediators), {'m'})
+
+    def test_multiple_confounded_mediators(self):
+        # a single confounder reaching multiple candidate mediators should reject all of them
+        cg = CausalGraph()
+        cg.add_edge('x', 'm1')
+        cg.add_edge('m1', 'm2')
+        cg.add_edge('m2', 'y')
+        cg.add_edge('u', 'x')
+        cg.add_edge('u', 'y')
+        cg.add_edge('u', 'm1')
+
+        mediators = identify_mediators(cg, source='x', destination='y')
+        self.assertEqual(len(mediators), 0)
+
 
 class TestIdentifyMarkovBoundary(unittest.TestCase):
     def test_simple(self):

@@ -290,7 +290,7 @@ def identify_mediators(
         return []
 
     # find the intersection of nodes in all causal paths (since mediators must block _all_ causal paths)
-    candidate_nodes = set.intersection(*[path.difference(source_id, destination_id) for path in causal_paths])
+    candidate_nodes = set.intersection(*[path.difference({source_id, destination_id}) for path in causal_paths])
 
     # create a copy of the provided graph and prune edges to the children of the source
     pruned_graph = graph.copy()
@@ -299,10 +299,10 @@ def identify_mediators(
 
     # reject all candidate nodes that are descendants of any confounders in the pruned graph
     for confounder in confounders:
+        confounder_descendants = pruned_graph.get_descendants(confounder)
         for candidate in candidate_nodes.copy():
-            if candidate in pruned_graph.get_descendants(confounder):
+            if candidate in confounder_descendants:
                 candidate_nodes.remove(candidate)
-                break
 
     return list(candidate_nodes)
 
