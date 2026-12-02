@@ -1,5 +1,9 @@
 # Changelog
 
+## NEXT
+
+- Fixed `identify_mediators` to exclude the source and destination and remove all confounded mediator candidates.
+
 ## 0.5.16
 
 - Bundle the cai-causal-graph agent skill in the Python distribution.
