@@ -1,6 +1,6 @@
 # Changelog
 
-## NEXT
+## 0.5.17
 
 - Fixed `identify_mediators` to exclude the source and destination and remove all confounded mediator candidates.
 
